@@ -81,15 +81,18 @@ public class Screen {
 	public int run() {
 		this.isRunning = true;
 
+		// Fixed schedule, so late frames do not slow the game down
+		// (Team ECE - KAN-74).
+		engine.FrameClock clock = new engine.FrameClock(this.fps,
+				System.nanoTime());
 		while (this.isRunning) {
-			long time = System.currentTimeMillis();
-
 			update();
 
-			time = (1000 / this.fps) - (System.currentTimeMillis() - time);
-			if (time > 0) {
+			clock.tick(System.nanoTime());
+			long wait = clock.waitTime(System.nanoTime());
+			if (wait > 0) {
 				try {
-					TimeUnit.MILLISECONDS.sleep(time);
+					TimeUnit.NANOSECONDS.sleep(wait);
 				} catch (InterruptedException e) {
 					return 0;
 				}
