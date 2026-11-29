@@ -71,10 +71,6 @@ public class GameScreen extends Screen {
 	/** Time from finishing the level to screen change. */
 	private static final int SCREEN_CHANGE_INTERVAL = 1500;
 	// Game over animation timings. AUTHORED BY: VFX TEAM (Effection)
-	/** Sparks when a two-hit enemy survives a hit (Team ECE - KAN-66). */
-	private static final int HIT_SPARKS = 6;
-	/** Sparkles when a boss is destroyed (Team ECE - KAN-66). */
-	private static final int BOSS_SPARKLES = 48;
 	/** Pause after the player ship explodes, before enemies disappear. */
 	private static final int GAME_OVER_PAUSE = 500;
 	/** Time between the first enemy rows starting to shrink on game over. */
@@ -192,11 +188,9 @@ public class GameScreen extends Screen {
 	private long gameStartTime;
 	/** Checks if the level is finished. */
 	private boolean levelFinished;
-	/** Sparkles from destroyed ships. AUTHORED BY: VFX TEAM (Effection) */
-	private List<Particle> particles = new ArrayList<Particle>();
-	/** Colors the sparkles can have. AUTHORED BY: VFX TEAM (Effection) */
-	private static final Color[] SPARKLE_COLORS = { Color.WHITE,
-			Color.YELLOW, Color.ORANGE, Color.CYAN };
+	/** Sparkles from destroyed ships. AUTHORED BY: VFX TEAM (Effection),
+	 * moved to their own class (Team ECE - KAN-75). */
+	private final engine.ParticleField particles = new engine.ParticleField();
 	/** Checks if a bonus life is received. */
 	private boolean bonusLife;
 	/** Timer for the low-life effect. */
@@ -220,10 +214,8 @@ public class GameScreen extends Screen {
 	private GlitchEffect glitch;
 	/** HUD animations: score count-up, life blink, level pulse, etc. */
 	private HudAnimator hudAnimator;
-	/** Time the game was paused, or -1 (Team ECE - KAN-27). */
-	private long pausedAt = -1;
-	/** Total paused time this stage, in ms (Team ECE - KAN-27). */
-	private long pausedTotal;
+	/** Play time of the stage, without pauses (Team ECE - KAN-27, KAN-75). */
+	private engine.StageClock stageClock = new engine.StageClock(0, 0);
 	/** Animated coin / diamond balances (Team ECE - KAN-10). */
 	private engine.CurrencyHud currencyHud;
 	/** HUD listeners on the GameEvents bus (Team ECE - KAN-38). */
@@ -467,8 +459,9 @@ public class GameScreen extends Screen {
 
 		// Special input delay / countdown.
 		this.gameStartTime = System.currentTimeMillis();
-		this.pausedAt = -1; // stage time restarts with the level (KAN-27)
-		this.pausedTotal = 0;
+		// Stage time restarts with the level (KAN-27).
+		this.stageClock = new engine.StageClock(this.gameStartTime,
+				INPUT_DELAY);
 		this.inputDelay = Core.getCooldown(INPUT_DELAY);
 		this.inputDelay.reset();
 		// Stage 1 starts a new run timer (Team ECE - KAN-37, KAN-38).
@@ -541,7 +534,7 @@ public class GameScreen extends Screen {
 			else {
 				this.paused = true;
 				this.pauseStartedAt = System.currentTimeMillis();
-				trackPauseTime(); // Team ECE - KAN-27
+				this.stageClock.setPaused(true, System.currentTimeMillis()); // KAN-27
 			}
 			this.pauseKeyCooldown.reset();
 			// Ghost Trail starts fresh after a pause. AUTHORED BY: VFX TEAM (Effection)
@@ -652,7 +645,8 @@ public class GameScreen extends Screen {
 		updateScoreHud(); // Team ECE - KAN-23/24/25
 		showScoreBoostPopups(); // Item System (Team CS)
 		cleanBullets();
-		updateParticles(); // AUTHORED BY: VFX TEAM (Effection)
+		this.particles.update(SEPARATION_LINE_HEIGHT, this.width,
+				this.height); // AUTHORED BY: VFX TEAM (Effection)
 		this.lightningChain.update();
 		updateCoins();
 		int diamondsPicked = this.meteors.update(this.ship, this.lives > 0);
@@ -995,7 +989,8 @@ public class GameScreen extends Screen {
 		}
 		this.paused = false;
 		this.pauseStartedAt = 0;
-		trackPauseTime(); // stage time stops counting the pause (KAN-27)
+		// Stage time stops counting the pause (KAN-27).
+		this.stageClock.setPaused(false, System.currentTimeMillis());
 	}
 
 	/**
@@ -1029,34 +1024,6 @@ public class GameScreen extends Screen {
 				SoundManager.getInstance().playSfx(Sound.LEVEL_UP);
 			this.lives += extraLives;
 		}
-	}
-
-	/**
-	 * Adds up the time spent paused, so the stage time shown in the pause
-	 * menu only counts play (Team ECE - KAN-27). Called on each pause
-	 * toggle.
-	 */
-	private void trackPauseTime() {
-		long now = System.currentTimeMillis();
-		if (this.paused) {
-			this.pausedAt = now;
-		} else if (this.pausedAt >= 0) {
-			this.pausedTotal += now - this.pausedAt;
-			this.pausedAt = -1;
-		}
-	}
-
-	/**
-	 * @return Play time of this stage as m:ss, from the end of the
-	 *         countdown and without pauses (Team ECE - KAN-27).
-	 */
-	private String formatStageTime() {
-		long end = this.pausedAt >= 0 ? this.pausedAt
-				: System.currentTimeMillis();
-		long played = Math.max(0, end - this.gameStartTime - INPUT_DELAY
-				- this.pausedTotal);
-		long seconds = played / 1000;
-		return String.format("%d:%02d", seconds / 60, seconds % 60);
 	}
 
 	/**
@@ -1146,7 +1113,7 @@ public class GameScreen extends Screen {
 						diver.getPositionY());
 
 			// Hit sparkles move with the game world.
-			drawManager.drawParticles(this, this.particles,
+			drawManager.drawParticles(this, this.particles.particles(),
 					SEPARATION_LINE_HEIGHT);
 			drawManager.drawLightningChain(this.lightningChain);
 
@@ -1283,7 +1250,7 @@ public class GameScreen extends Screen {
 					new String[] { Integer.toString(this.score),
 							Integer.toString(this.level),
 							Integer.toString(this.shipsDestroyed),
-							formatStageTime(),
+							this.stageClock.format(System.currentTimeMillis()),
 							Integer.toString(this.coinsCollected),
 							shipSummary() },
 					options.length);
@@ -1348,25 +1315,6 @@ public class GameScreen extends Screen {
 	}
 
 	/**
-	 * Scatters sparkles from the center of a destroyed ship.
-	 * Must be called BEFORE the ship is destroyed, while its position and
-	 * size are still valid.
-	 * AUTHORED BY: VFX TEAM (Effection)
-	 *
-	 * @param ship
-	 *            Ship that was destroyed.
-	 */
-	private void spawnSparkles(final EnemyShip ship) {
-		float centerX = ship.getPositionX() + ship.getWidth() / 2f;
-		float centerY = ship.getPositionY() + ship.getHeight() / 2f;
-		for (int i = 0; i < 14; i++) {
-			Color color = SPARKLE_COLORS[(int) (Math.random()
-					* SPARKLE_COLORS.length)];
-			this.particles.add(new Particle(centerX, centerY, color));
-		}
-	}
-
-	/**
 	 * The player ship takes a hit, unless the shield item blocks it.
 	 */
 	private void damagePlayer() {
@@ -1404,7 +1352,7 @@ public class GameScreen extends Screen {
 		this.divers.update(this.ship.getPositionX() + this.ship.getWidth() / 2,
 				this.height, this.items.enemiesFrozen());
 		for (entity.DivingEnemy diver : this.divers)
-			if (!diver.isDestroyed() && checkCollision(diver, this.ship)) {
+			if (!diver.isDestroyed() && engine.Collisions.overlap(diver, this.ship)) {
 				diver.destroy();
 				damagePlayer();
 			}
@@ -1422,12 +1370,12 @@ public class GameScreen extends Screen {
 	private void shootDivers(final Bullet bullet,
 			final Set<Bullet> recyclable) {
 		for (entity.DivingEnemy diver : this.divers) {
-			if (diver.isDestroyed() || !checkCollision(bullet, diver))
+			if (diver.isDestroyed() || !engine.Collisions.overlap(bullet, diver))
 				continue;
 			recyclable.add(bullet);
 			addKillScore(this.items.scoreFor(diver.getScore()));
 			this.shipsDestroyed++;
-			spawnSparkles(diver);
+			this.particles.sparkles(diver);
 			diver.destroy();
 			shake();
 			this.pointsEffect.spawn(
@@ -1443,56 +1391,12 @@ public class GameScreen extends Screen {
 	}
 
 	/**
-	 * Small burst of sparks where a two-hit enemy takes its first hit, so
-	 * the hit reads even though the enemy survives (Team ECE - KAN-66).
-	 *
-	 * @param ship
-	 *            Enemy that was hit.
-	 */
-	private void spawnHitSparks(final EnemyShip ship) {
-		float centerX = ship.getPositionX() + ship.getWidth() / 2f;
-		float bottomY = ship.getPositionY() + ship.getHeight();
-		for (int i = 0; i < HIT_SPARKS; i++)
-			this.particles.add(new Particle(centerX, bottomY,
-					i % 2 == 0 ? Color.WHITE : Color.YELLOW));
-	}
-
-	/**
-	 * Large burst of sparkles where a boss is destroyed (Team ECE - KAN-66).
-	 *
-	 * @param boss
-	 *            Boss that was destroyed.
-	 */
-	private void spawnBossBurst(final Entity boss) {
-		float centerX = boss.getPositionX() + boss.getWidth() / 2f;
-		float centerY = boss.getPositionY() + boss.getHeight() / 2f;
-		for (int i = 0; i < BOSS_SPARKLES; i++)
-			this.particles.add(new Particle(centerX, centerY,
-					SPARKLE_COLORS[i % SPARKLE_COLORS.length]));
-	}
-
-	/**
 	 * Shakes the screen, unless effects are off in the settings (Team ECE
 	 * - KAN-66).
 	 */
 	private void shake() {
 		if (engine.HudSettings.getInstance().areEffectsOn())
 			this.screenShake.trigger();
-	}
-
-	/**
-	 * Moves the sparkles and removes the ones that faded away or left the
-	 * play area. Called every frame, outside the levelFinished gate, so
-	 * sparkles keep fading after a level ends instead of piling up.
-	 * Removal happens after the update loop, never during iteration.
-	 * AUTHORED BY: VFX TEAM (Effection)
-	 */
-	private void updateParticles() {
-		for (Particle particle : this.particles)
-			particle.update();
-		this.particles.removeIf(particle -> particle.isDead()
-				|| !particle.isInside(0, SEPARATION_LINE_HEIGHT,
-				this.width, this.height));
 	}
 
 	/**
@@ -1519,7 +1423,7 @@ public class GameScreen extends Screen {
 		Set<Bullet> recyclable = new HashSet<Bullet>();
 		for (Bullet bullet : this.bullets) {
 			if (bullet.getSpeed() > 0) {
-				if (checkCollision(bullet, this.ship) && !this.levelFinished) {
+				if (engine.Collisions.overlap(bullet, this.ship) && !this.levelFinished) {
 					recyclable.add(bullet);
 					damagePlayer();
 				}
@@ -1527,7 +1431,7 @@ public class GameScreen extends Screen {
 				if (engine.StageHud.isBossLevel(this.level)) {
 					if (this.midBoss != null
 							&& !this.midBoss.isDestroyed()
-							&& checkCollision(bullet, (Entity) this.midBoss)) {
+							&& engine.Collisions.overlap(bullet, (Entity) this.midBoss)) {
 						this.score += this.midBoss.manageCollisionsBoss(bullet);
 						if (this.midBoss.isDestroyed()) {
 							this.shipsDestroyed++;
@@ -1536,7 +1440,7 @@ public class GameScreen extends Screen {
 							shake();
 							// Explosion and slow motion on the final hit
 							// (Team ECE - KAN-66).
-							spawnBossBurst((Entity) this.midBoss);
+							this.particles.bossBurst((Entity) this.midBoss);
 							if (engine.HudSettings.getInstance().areEffectsOn())
 								this.slowMotion.trigger(System.currentTimeMillis());
 							showUnlockedAchievement(Core.getAchievementManager()
@@ -1549,18 +1453,18 @@ public class GameScreen extends Screen {
 				} else {
 					for (EnemyShip enemyShip : this.enemyShipFormation) {
 						if (!enemyShip.isDestroyed()
-								&& checkCollision(bullet, enemyShip)) {
+								&& engine.Collisions.overlap(bullet, enemyShip)) {
 							recyclable.add(bullet);
 							// Surviving hits consume the bullet without awarding kill rewards.
 							if (!enemyShip.takeDamage(1)) {
 								SoundManager.getInstance().playSfx(Sound.ENEMY_HIT);
-								spawnHitSparks(enemyShip); // Team ECE - KAN-66
+								this.particles.hitSparks(enemyShip); // Team ECE - KAN-66
 								continue;
 							}
 							// Score boost (Team CS) times the kill combo (Team ECE - KAN-23).
 							addKillScore(this.items.scoreFor(enemyShip.getPointValue()));
 							this.shipsDestroyed++;
-							spawnSparkles(enemyShip);
+							this.particles.sparkles(enemyShip);
 							this.enemyShipFormation.destroy(enemyShip);
 							if (enemyShip.isSplitter()) // Team ECE - KAN-67
 								this.divers.split(enemyShip);
@@ -1587,10 +1491,10 @@ public class GameScreen extends Screen {
 					shootDivers(bullet, recyclable);
 				if (this.enemyShipSpecial != null
 						&& !this.enemyShipSpecial.isDestroyed()
-						&& checkCollision(bullet, this.enemyShipSpecial)) {
+						&& engine.Collisions.overlap(bullet, this.enemyShipSpecial)) {
 					addKillScore(this.items.scoreFor(this.enemyShipSpecial.getPointValue())); // score boost (Team CS), combo (Team ECE)
 					this.shipsDestroyed++;
-					spawnSparkles(this.enemyShipSpecial); // AUTHORED BY: VFX TEAM (Effection)
+					this.particles.sparkles(this.enemyShipSpecial); // AUTHORED BY: VFX TEAM (Effection)
 					this.enemyShipSpecial.destroy();
 					shake();
 					// Bonus points popup. AUTHORED BY: VFX TEAM (Effection)
@@ -1666,7 +1570,7 @@ public class GameScreen extends Screen {
 		for (Coin coin : this.coins) {
 			coin.update();
 			if (this.lives > 0 && !this.ship.isDestroyed()
-					&& checkCollision(coin, this.ship)) {
+					&& engine.Collisions.overlap(coin, this.ship)) {
 				CurrencyManager.getInstance().addCoins(coin.getValue());
 				coinGained(coin); // Team ECE - KAN-38, KAN-39
 				this.coinsCollectedThisLevel += coin.getValue();
@@ -1864,31 +1768,6 @@ public class GameScreen extends Screen {
 			this.achievementPopupStartedAt = System.currentTimeMillis();
 			SoundManager.getInstance().playSfx(Sound.ACHIEVEMENT);
 		}
-	}
-
-	/**
-	 * Checks if two entities are colliding.
-	 *
-	 * @param a
-	 *            First entity, the bullet.
-	 * @param b
-	 *            Second entity, the ship.
-	 * @return Result of the collision test.
-	 */
-	private boolean checkCollision(final Entity a, final Entity b) {
-		// Calculate center point of the entities in both axis.
-		int centerAX = a.getPositionX() + a.getWidth() / 2;
-		int centerAY = a.getPositionY() + a.getHeight() / 2;
-		int centerBX = b.getPositionX() + b.getWidth() / 2;
-		int centerBY = b.getPositionY() + b.getHeight() / 2;
-		// Calculate maximum distance without collision.
-		int maxDistanceX = a.getWidth() / 2 + b.getWidth() / 2;
-		int maxDistanceY = a.getHeight() / 2 + b.getHeight() / 2;
-		// Calculates distance.
-		int distanceX = Math.abs(centerAX - centerBX);
-		int distanceY = Math.abs(centerAY - centerBY);
-
-		return distanceX < maxDistanceX && distanceY < maxDistanceY;
 	}
 
 	/**
