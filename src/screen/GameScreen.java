@@ -241,7 +241,7 @@ public class GameScreen extends Screen {
 	/** Divers and splitter fragments of this stage (Team ECE - KAN-67). */
 	private entity.DiverSquad divers = new entity.DiverSquad(0);
 	/** Picks divers and splitters (Team ECE - KAN-67). */
-	private final java.util.Random variantRandom = new java.util.Random();
+	private java.util.Random variantRandom = new java.util.Random();
 	/** Slow motion on the final hit of a boss (Team ECE - KAN-66). */
 	private final engine.SlowMotion slowMotion = new engine.SlowMotion();
 	/** Wave progress, stage clear banner and boss warning (Team ECE - KAN-29/30/31). */
@@ -374,12 +374,19 @@ public class GameScreen extends Screen {
 		} else {
 			this.enemyShipFormation = new EnemyShipFormation(this.gameSettings);
 			this.enemyShipFormation.attach(this);
-			// Splitters and divers on later stages (Team ECE - KAN-67).
+			// Splitters and divers on later stages (Team ECE - KAN-67),
+			// seeded by the date in the daily challenge (KAN-71).
+			boolean daily = engine.GameMode.current() == engine.GameMode.DAILY;
+			java.util.Set<engine.DailyChallenge.Twist> twists = daily
+					? engine.DailyChallenge.twists()
+					: java.util.EnumSet.noneOf(engine.DailyChallenge.Twist.class);
+			if (daily)
+				this.variantRandom = engine.DailyChallenge.randomFor(this.level);
 			this.enemyShipFormation.markSplitters(
-					engine.EnemyVariants.splitterCount(this.level),
+					engine.DailyChallenge.splitterCount(this.level, twists),
 					this.variantRandom);
 			this.divers = new entity.DiverSquad(
-					engine.EnemyVariants.diverInterval(this.level));
+					engine.DailyChallenge.diverInterval(this.level, twists));
 		}
 		// Skin chosen in Customize (GoG - Currency System).
 		this.skin = PurchaseManager.getInstance().getSelectedSkin();

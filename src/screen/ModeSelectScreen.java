@@ -128,6 +128,8 @@ public class ModeSelectScreen extends Screen {
 	private void start() {
 		MenuSounds.playSelect();
 		GameMode.select(GameMode.values()[this.selected]);
+		if (GameMode.current() == GameMode.DAILY) // KAN-71
+			engine.DailyChallenge.startToday();
 		this.returnCode = 2;
 		this.isRunning = false;
 	}

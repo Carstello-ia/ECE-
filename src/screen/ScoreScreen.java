@@ -39,6 +39,8 @@ public class ScoreScreen extends Screen {
 	private List<Score> highScores;
 	/** Checks if current score is a new high score. */
 	private boolean isNewRecord;
+	/** Daily challenge already counted today: this run is practice (KAN-71). */
+	private boolean dailyPractice;
 	/** Player name for record input. */
 	private char[] name;
 	/** Character of players name selected for change. */
@@ -80,13 +82,19 @@ public class ScoreScreen extends Screen {
 				engine.RunStats.getBestCombo(),
 				engine.RunStats.getBossesBeaten(),
 				gameState.getCoinsCollected())
-				.withDifficulty(engine.Difficulty.current()); // KAN-68
+				.withDifficulty(engine.GameMode.current().difficulty()); // KAN-68
 		new engine.RunRecords().submit(this.summary);
 		this.isNewRecord = false;
 		this.name = "AAA".toCharArray();
 		this.nameCharSelected = 0;
 		this.selectionCooldown = Core.getCooldown(SELECTION_TIME);
 		this.selectionCooldown.reset();
+
+		// Only the first daily challenge run of the day counts (KAN-71).
+		boolean daily = engine.GameMode.current() == engine.GameMode.DAILY;
+		this.dailyPractice = daily && engine.DailyChallenge.isCountedToday();
+		if (daily && !this.dailyPractice)
+			engine.DailyChallenge.markCounted();
 
 		try {
 			// High scores of the mode played (Team ECE - KAN-59).
@@ -95,7 +103,7 @@ public class ScoreScreen extends Screen {
 			if (highScores.size() < MAX_HIGH_SCORE_NUM
 					|| highScores.get(highScores.size() - 1).getScore()
 					< this.score)
-				this.isNewRecord = true;
+				this.isNewRecord = !this.dailyPractice;
 
 		} catch (IOException e) {
 			logger.warning("Couldn't load high scores!");
@@ -173,7 +181,7 @@ public class ScoreScreen extends Screen {
 		highScores.add(new Score(new String(this.name), score,
 				engine.GameMode.current() == engine.GameMode.SURVIVAL
 						? this.stageReached : 0,
-				engine.Difficulty.current())); // KAN-68
+				engine.GameMode.current().difficulty())); // KAN-68
 		Collections.sort(highScores);
 		if (highScores.size() > MAX_HIGH_SCORE_NUM)
 			highScores.remove(highScores.size() - 1);
@@ -201,6 +209,10 @@ public class ScoreScreen extends Screen {
 				this.shipsDestroyed, accuracy, this.isNewRecord);
 
 		drawManager.drawRunSummary(this, this.summary, this.isNewRecord); // KAN-58
+		if (this.dailyPractice) // KAN-71
+			drawManager.drawCenteredSmallString(this,
+					"Practice run: today's challenge is already counted",
+					this.getHeight() - 40, java.awt.Color.GRAY);
 
 		if (this.isNewRecord)
 			drawManager.drawNameInput(this, this.name, this.nameCharSelected);
