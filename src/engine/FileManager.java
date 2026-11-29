@@ -254,6 +254,8 @@ public final class FileManager {
 	 * @return File name.
 	 */
 	public static String scoresFileName(final GameMode mode) {
+		if (mode == GameMode.DAILY) // One table per day (KAN-71).
+			return DailyChallenge.scoresFileName();
 		return mode == null || mode == GameMode.CLASSIC ? "scores"
 				: "scores-" + mode.name().toLowerCase();
 	}

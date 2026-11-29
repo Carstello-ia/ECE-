@@ -18,7 +18,9 @@ public enum GameMode {
 	/** Endless stages that keep getting harder (KAN-53). */
 	SURVIVAL("Survival", "Endless stages. Every 10 stages they get faster."),
 	/** Only the boss stages, back to back (KAN-54). */
-	BOSS_RUSH("Boss Rush", "Only the bosses, back to back. No breathers.");
+	BOSS_RUSH("Boss Rush", "Only the bosses, back to back. No breathers."),
+	/** Same five stages for everyone today, with two twists (KAN-71). */
+	DAILY("Daily Challenge", "Same run for everyone today.");
 
 	/** Number of stages of a normal run. */
 	public static final int RUN_LENGTH = 10;
@@ -47,7 +49,9 @@ public enum GameMode {
 
 	/** @return One-line description shown in the menu. */
 	public String getDescription() {
-		return this.description;
+		// The daily challenge shows the twists of the day (KAN-71).
+		return this == DAILY ? DailyChallenge.description()
+				: this.description;
 	}
 
 	/** @return Mode of the current or next run. */
@@ -66,6 +70,32 @@ public enum GameMode {
 	}
 
 	/** @return First stage of a run in this mode. */
+	/**
+	 * @return Difficulty of runs in this mode: the daily challenge is
+	 *         always Normal so every player gets the same run (KAN-71).
+	 */
+	public Difficulty difficulty() {
+		return this == DAILY ? Difficulty.NORMAL : Difficulty.current();
+	}
+
+	/**
+	 * Settings of a stage in this mode: the stage table, the difficulty,
+	 * then the twists of the day for the daily challenge.
+	 *
+	 * @param level
+	 *            Stage number.
+	 * @param base
+	 *            Settings of stages 1 to 10.
+	 * @return Settings to play the stage with.
+	 */
+	public GameSettings stageSettings(final int level,
+			final java.util.List<GameSettings> base) {
+		GameSettings settings = difficulty().apply(settingsFor(level, base));
+		return this == DAILY
+				? DailyChallenge.apply(settings, DailyChallenge.twists())
+				: settings;
+	}
+
 	public int firstLevel() {
 		return this == BOSS_RUSH ? 5 : 1;
 	}
@@ -96,6 +126,8 @@ public enum GameMode {
 			return true;
 		case BOSS_RUSH:
 			return level == 5 || level == RUN_LENGTH;
+		case DAILY:
+			return level <= DailyChallenge.LENGTH;
 		default:
 			return level <= RUN_LENGTH;
 		}
