@@ -26,3 +26,4 @@ src/engine/PauseMenu.java
 src/engine/EnemyVariants.java
 src/entity/DiverSquad.java
 src/entity/DivingEnemy.java
+src/engine/DailyChallenge.java
