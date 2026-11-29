@@ -145,7 +145,7 @@ public final class Core {
 			int firstLevel = GameMode.current() == GameMode.CLASSIC
 					? startLevel : GameMode.current().firstLevel();
 			gameState = new GameState(firstLevel, 0,
-					Difficulty.current().getLives(), 0, 0, 0); // KAN-68
+					GameMode.current().difficulty().getLives(), 0, 0, 0); // KAN-68
 
 			switch (returnCode) {
 			case 1:
@@ -183,11 +183,12 @@ public final class Core {
 					boolean bonusLife = gameState.getLevel()
 							% EXTRA_LIFE_FRECUENCY == 0
 							&& gameState.getLivesRemaining()
-									< Difficulty.current().getLives(); // KAN-68
+									< GameMode.current().difficulty()
+											.getLives(); // KAN-68
 					
 					currentScreen = new GameScreen(gameState,
-							Difficulty.current().apply(GameMode.settingsFor(
-									gameState.getLevel(), gameSettings)),
+							GameMode.current().stageSettings(
+									gameState.getLevel(), gameSettings),
 							bonusLife, width, height, FPS);
 					LOGGER.info("Starting " + WIDTH + "x" + HEIGHT
 							+ " game screen at " + FPS + " fps.");
