@@ -6,16 +6,16 @@ Team ECE is responsible for building the Gameplay HUD for the Invaders-SDP-23621
 
 ## Members
 
-| Name | Role | GitHub |
-|------|------|--------|
-| Maxence Morcillo | Team Leader | [] |
-| Thomas Duval | UI/Overlay | [TraderX-2](https://github.com/TraderX-2) |
-| Thomas Favre | QA/Testeur | [fvpok](https://github.com/fvpok) |
-| Hugo Fedoroff | HUD Developer (Score and Lives) | [Hugofedoroff](https://github.com/Hugofedoroff) |
-| Roch Le Pere De Graveron | Dependency Integration | [Rochdgrvrn](https://github.com/Rochdgrvrn) |
-| Robin Sénéchal | Documentation and Communication | [Robinsène](https://github.com/Robinsène) |
-| Eliott Siquier | HUD Developer (Level and Weapon/Power-up) | [eliottlemaxibg](https://github.com/eliottlemaxibg) |
-| Ghali Benharbit | Gameplay integration | [GhaliBenh](https://github.com/GhaliBenh) |
+| Name | Role | GitHub | Phase 2 tickets |
+|------|------|--------|-----------------|
+| Robin Sénéchal | Team Leader | [Robinsene](https://github.com/Robinsene) | KAN-21, KAN-41, KAN-43, KAN-44 |
+| Maxence Morcillo | Documentation and Communication | [maxinator196](https://github.com/maxinator196) | KAN-10 (balances), KAN-42, KAN-45, KAN-46 |
+| Thomas Duval | UI/Overlay | [TraderX-2](https://github.com/TraderX-2) | KAN-26, KAN-27, KAN-28 |
+| Thomas Favre | QA/Testeur | [fvpok](https://github.com/fvpok) | KAN-22, KAN-35, KAN-36, KAN-48 |
+| Hugo Fedoroff | HUD Developer (Score and Lives) | [Hugofedoroff](https://github.com/Hugofedoroff) | KAN-23, KAN-24, KAN-25 |
+| Roch Le Pere De Graveron | Dependency Integration | [Rochdgrvrn](https://github.com/Rochdgrvrn) | KAN-32, KAN-33, KAN-34, KAN-40 |
+| Eliott Siquier | HUD Developer (Level and Weapon/Power-up) | [eliottlemaxibg](https://github.com/eliottlemaxibg) | KAN-29, KAN-30, KAN-31 |
+| Ghali Benharbit | Gameplay integration | [GhaliBenh](https://github.com/GhaliBenh) | KAN-20, KAN-37, KAN-38, KAN-39 |
 
 ## Team Requirements
 
@@ -35,3 +35,104 @@ Our team is responsible for **Requirement 8: Gameplay HUD**: the on-screen inter
 - **Currency System**: Need the current currency/coin value exposed so the HUD can display it.
 - **Item System**: Need item/power-up identifiers and icons so the HUD can render the correct active-item indicator.
 - **Player & Enemy Ship Variety**: Need access to the player ship's stats (max lives/health, weapon type) so HUD elements reflect the selected ship correctly.
+
+- **Ship Variety** is owned by team A1, **Item System** by Team CS and **Currency / Shop** by GoG. The follow-up of each request is kept in the [communication log](ECE-communication-log.md).
+
+## Phase 2: what we shipped (KAN-42)
+
+All phase 2 work was planned in Jira (project KAN), developed on one branch per ticket, reviewed by another member and merged into our team fork. Screenshots come from the current `main`. The full test steps are in [docs/hud-testing.md](../docs/hud-testing.md).
+
+### Boss health bar with phases (KAN-20)
+
+The boss bar shows the current phase ("BOSS PHASE 1/2"), flashes white on a hit, keeps a short trail of the HP just lost, and turns orange in the last phase. Merged in [#11](https://github.com/Carstello-ia/ECE-/pull/11).
+
+![Boss phases](../docs/screenshots/boss-phases.png)
+
+### HUD animations and accessibility toggle (KAN-21, KAN-41)
+
+Score count-up, life-lost blink, level pulse and low-life warning. The animations can be turned off in the settings for players who find them distracting; the choice is saved with the other HUD options. Merged in [#1](https://github.com/Carstello-ia/ECE-/pull/1) and [#8](https://github.com/Carstello-ia/ECE-/pull/8).
+
+![HUD animations](../docs/screenshots/hud-animations.png)
+![Animations toggle](../docs/screenshots/hud-animations-toggle.png)
+
+### Combo, high score target and extra-life bar (KAN-23, KAN-24, KAN-25)
+
+Combo counter with a score multiplier (x2 to x4), "BEST" score target that turns gold once beaten, and a bar showing the progress to the next extra life. Merged in [#5](https://github.com/Carstello-ia/ECE-/pull/5).
+
+![Score HUD](../docs/screenshots/score-hud.png)
+
+### Top HUD bar, pause summary and HUD options (KAN-26, KAN-27, KAN-28)
+
+One top bar with fixed zones for lives, level, balances and score; a run summary under the pause menu; HUD opacity and size options. Merged in [#7](https://github.com/Carstello-ia/ECE-/pull/7).
+
+![HUD layout](../docs/screenshots/hud-layout.png)
+
+### Wave progress, stage clear banner and boss warning (KAN-29, KAN-30, KAN-31)
+
+Enemy counter with a progress bar, "STAGE CLEAR" banner with the points of the stage, and a "BOSS INCOMING" warning before boss stages. Merged in [#6](https://github.com/Carstello-ia/ECE-/pull/6).
+
+![Stage HUD](../docs/screenshots/stage-hud.png)
+
+### Layout constants, ship stats and overlay audit (KAN-32, KAN-33, KAN-34, KAN-40)
+
+HUD positions moved to `HudLayout`, empty life slots and ship stats in the pause summary, overlays checked so they never hide each other, and a hint when a shop item becomes affordable. Merged in [#9](https://github.com/Carstello-ia/ECE-/pull/9) and [#10](https://github.com/Carstello-ia/ECE-/pull/10).
+
+![HUD overlays](../docs/screenshots/hud-overlays.png)
+![Ship stats and shop hint](../docs/screenshots/hud-ship-shop.png)
+
+### Run timer, kill counter, HUD events and currency popups (KAN-37, KAN-38, KAN-39)
+
+Run timer and kill counter at the bottom of the screen, HUD updates driven by `GameEvents`, and floating "+N" popups for coins and diamonds. Merged in [#12](https://github.com/Carstello-ia/ECE-/pull/12).
+
+![Run stats and popups](../docs/screenshots/run-stats-popups.png)
+
+### Coin and diamond balances (KAN-10)
+
+Animated balances in the top bar, with a popup on gain and a red flash on spend. Merged in [#3](https://github.com/Carstello-ia/ECE-/pull/3).
+
+![Currency HUD](../docs/screenshots/currency-hud.png)
+
+### Tests and bug fixes (KAN-35, KAN-36, KAN-48)
+
+JUnit tests for the HUD logic run in CI, with a manual test plan and screenshot checklist ([#14](https://github.com/Carstello-ia/ECE-/pull/14)). The damage dim listener bug was fixed in [#15](https://github.com/Carstello-ia/ECE-/pull/15). KAN-22 (item indicators) was closed as a duplicate: Team CS already draws the item HUD.
+
+## Game modes (KAN-64)
+
+The mode menu (Modes on the title screen) offers five ways to play. Each mode is a value of the `GameMode` enum, which decides the first stage, the next stage, which stages exist and the difficulty used. The rules are covered by unit tests (`GameModeTest`, `DailyChallengeTest`), and each mode has its own high score table (KAN-59).
+
+![Game modes](../docs/screenshots/daily-challenge.png)
+
+| Mode | Rules | Built in |
+|------|-------|----------|
+| Classic | The original 10 stages, mid-boss on stage 5 and final boss on stage 10, with the tutorial before stage 1. | [#17](https://github.com/Carstello-ia/ECE-/pull/17) |
+| Space Opera | Same 10 stages with a space battle theme: mission briefing with its own music, hyperspace jumps between sectors, laser bolts, planets and nebulae. | [#18](https://github.com/Carstello-ia/ECE-/pull/18), [#19](https://github.com/Carstello-ia/ECE-/pull/19), [#20](https://github.com/Carstello-ia/ECE-/pull/20) |
+| Survival | Endless stages. Every 10 stages the loop starts again with wider, faster formations that shoot more often. | [#17](https://github.com/Carstello-ia/ECE-/pull/17) |
+| Boss Rush | Only the two bosses, back to back. | [#17](https://github.com/Carstello-ia/ECE-/pull/17) |
+| Daily Challenge | Five stages ending on the mid-boss, the same for every player on a given day. The date picks two twists and seeds the divers and splitters. Only the first run of the day goes on that day's leaderboard. | [#31](https://github.com/Carstello-ia/ECE-/pull/31) |
+
+![Space Opera](../docs/screenshots/space-opera.png)
+
+## Phase 3: game improvements
+
+After the HUD, the team worked on the game as a whole. Each ticket was reviewed and merged by another member, with the CI (build, unit tests, course tests, PMD) green.
+
+| Ticket | Feature | PR |
+|--------|---------|----|
+| KAN-47, KAN-51 | Boss music and sound effects | [#13](https://github.com/Carstello-ia/ECE-/pull/13), [#16](https://github.com/Carstello-ia/ECE-/pull/16) |
+| KAN-58 | End-of-run summary and records | [#22](https://github.com/Carstello-ia/ECE-/pull/22) |
+| KAN-59 | High scores per game mode | [#24](https://github.com/Carstello-ia/ECE-/pull/24) |
+| KAN-60 | Enemy attack patterns (fan and aimed shots) | [#23](https://github.com/Carstello-ia/ECE-/pull/23) |
+| KAN-61 | CI: course tests and PMD quality gate | [#21](https://github.com/Carstello-ia/ECE-/pull/21) |
+| KAN-62 | Test plan for the new features | [#26](https://github.com/Carstello-ia/ECE-/pull/26) |
+| KAN-63 | Key remapping | [#25](https://github.com/Carstello-ia/ECE-/pull/25) |
+| KAN-66 | Impact feedback and slow motion | [#28](https://github.com/Carstello-ia/ECE-/pull/28) |
+| KAN-67 | Diver and splitter enemies | [#30](https://github.com/Carstello-ia/ECE-/pull/30) |
+| KAN-68 | Difficulty setting | [#27](https://github.com/Carstello-ia/ECE-/pull/27) |
+| KAN-69 | Pause menu settings and confirmations | [#29](https://github.com/Carstello-ia/ECE-/pull/29) |
+| KAN-71 | Daily challenge | [#31](https://github.com/Carstello-ia/ECE-/pull/31) |
+| KAN-74 | Steady game speed on every PC | [#32](https://github.com/Carstello-ia/ECE-/pull/32) |
+| KAN-75 | First split of GameScreen | [#33](https://github.com/Carstello-ia/ECE-/pull/33) |
+
+![New enemies](../docs/screenshots/new-enemies.png)
+![Difficulty](../docs/screenshots/difficulty.png)
+![Pause menu](../docs/screenshots/pause-menu.png)
