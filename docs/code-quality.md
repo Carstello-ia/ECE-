@@ -53,3 +53,19 @@ pmd-bin-7.8.0/bin/pmd check -d "$(paste -sd, .github/quality/ece-files.txt)" \
 ```
 
 Add new ECE classes to `ece-files.txt` so they are checked too.
+
+## Game loop timing (KAN-74)
+
+`Screen.run()` used to sleep `1000 / fps - time spent` after each frame.
+Movement is counted in frames, so every late frame or coarse sleep made the
+whole game slower. On Windows, where a sleep often lasts a multiple of
+15.6 ms, a simulation of 3 s gives 171 frames instead of 187 (about 9 %
+slower).
+
+The loop now follows a fixed schedule (`engine.FrameClock`): each frame is
+due at an absolute time, and late frames are caught up by running the next
+ones without waiting. The same simulation gives 188 frames. After a stall
+of more than 5 frames the clock starts again from the current time instead
+of rushing. The frame length is still 16 ms, so the game keeps the pace it
+was balanced at. `FrameClockTest` covers the schedule, the catch-up and the
+coarse-sleep case.
