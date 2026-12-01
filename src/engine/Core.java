@@ -190,6 +190,11 @@ public final class Core {
 									< GameMode.current().difficulty()
 											.getLives(); // KAN-68
 					
+					// Progress per mode for the ship looks (KAN-81).
+					int stage = gameState.getLevel();
+					int clearedBefore = gameState.getLevelsCompletedRun();
+					ModeProgress.getInstance().stageStarted(
+							GameMode.current(), stage);
 					currentScreen = new GameScreen(gameState,
 							GameMode.current().stageSettings(
 									gameState.getLevel(), gameSettings),
@@ -200,6 +205,10 @@ public final class Core {
 					LOGGER.info("Closing game screen.");
 
 					gameState = ((GameScreen) currentScreen).getGameState();
+					if (gameState.getLevelsCompletedRun() > clearedBefore)
+						ModeProgress.getInstance().stageCleared(
+								GameMode.current(), stage,
+								java.time.LocalDate.now().toString());
 
 					gameState = new GameState(
 							GameMode.current().nextLevel(gameState.getLevel()),

@@ -343,6 +343,9 @@ public final class PurchaseManager {
 	 * @return true if the player may use it.
 	 */
 	public boolean isShapeUnlocked(final ShapeSkin shape) {
+		// Looks earned by playing a mode (Team ECE - KAN-81).
+		if (shape.isModeReward())
+			return ModeProgress.getInstance().isEarned(shape.getGoal());
 		ShopItem item = ShopCatalog.findByRef(ShopCategory.SHAPE,
 				shape.name());
 		return item == null || isOwned(item);
