@@ -23,22 +23,24 @@ public class SettingsScreen extends Screen {
 	/** Vertical distance between the BGM and SFX sliders. */
 	private static final int SLIDER_ROW_SPACING = 55;
 	/** Vertical distance between two option rows. */
-	private static final int ROW_SPACING = 25;
+	private static final int ROW_SPACING = 22;
 	/** Rows that can be selected: BGM and SFX sliders, difficulty
 	 * (KAN-68), HUD opacity, HUD size and HUD animations (Team ECE -
-	 * KAN-28, KAN-41), screen effects (KAN-66), then the key bindings
-	 * (KAN-63). */
-	private static final int SELECTABLE_ROWS = 11;
+	 * KAN-28, KAN-41), screen effects (KAN-66), display (KAN-76), then
+	 * the key bindings (KAN-63). */
+	private static final int SELECTABLE_ROWS = 12;
 	/** Row of the difficulty (Team ECE - KAN-68). */
 	private static final int DIFFICULTY_ROW = 2;
 	/** First row of the HUD options. */
 	private static final int FIRST_HUD_ROW = 3;
 	/** First row of the key bindings (Team ECE - KAN-63). */
-	private static final int FIRST_BINDING_ROW = 7;
+	private static final int FIRST_BINDING_ROW = 8;
 	/** Row of the screen effects switch (Team ECE - KAN-66). */
 	private static final int EFFECTS_ROW = 6;
+	/** Row of the display mode (Team ECE - KAN-76). */
+	private static final int DISPLAY_ROW = 7;
 	/** Number of option rows between the sliders and the bindings. */
-	private static final int OPTION_ROWS = 5;
+	private static final int OPTION_ROWS = 6;
 	/** Action waiting for its new key, or null (Team ECE - KAN-63). */
 	private engine.KeyBindings.Action capturing;
 	/** Whether space / enter was down on the previous frame. */
@@ -106,6 +108,11 @@ public class SettingsScreen extends Screen {
 			this.hudSettings.setAnimated(direction > 0);
 		else if (this.currentMenuItem == EFFECTS_ROW)
 			this.hudSettings.setEffects(direction > 0);
+		else if (this.currentMenuItem == DISPLAY_ROW) {
+			this.hudSettings.setDisplay(
+					this.hudSettings.getDisplay().step(direction));
+			Core.applyDisplay(this.hudSettings.getDisplay());
+		}
 		else if (this.currentMenuItem < 2)
 			adjustSelectedVolume(10 * direction);
 		// Key binding rows: left / right do nothing (KAN-63).
@@ -302,7 +309,7 @@ public class SettingsScreen extends Screen {
 	 *
 	 * @param row
 	 *            0 for difficulty, 1 for HUD opacity, 2 for HUD size, 3 for
-	 *            HUD animations, 4 for screen effects.
+	 *            HUD animations, 4 for screen effects, 5 for display.
 	 * @return Vertical position of the text baseline.
 	 */
 	private int optionRowY(final int row) {
@@ -391,6 +398,10 @@ public class SettingsScreen extends Screen {
 		this.drawManager.drawMenuRow(this, "Screen Effects: "
 				+ (this.hudSettings.areEffectsOn() ? "ON" : "OFF"),
 				optionRowY(4), this.currentMenuItem == EFFECTS_ROW);
+		// Window, large window or fullscreen (Team ECE - KAN-76).
+		this.drawManager.drawMenuRow(this, "Display: "
+				+ this.hudSettings.getDisplay().getLabel(), optionRowY(5),
+				this.currentMenuItem == DISPLAY_ROW);
 
 		this.drawManager.drawMenuRow(
 				this, "Key Bindings", bindingY(0), false);

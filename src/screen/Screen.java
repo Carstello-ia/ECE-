@@ -87,6 +87,9 @@ public class Screen {
 				System.nanoTime());
 		while (this.isRunning) {
 			update();
+			// F11 switches fullscreen on any screen (Team ECE - KAN-76).
+			if (this.inputManager.takeFullscreenRequest())
+				engine.Core.toggleFullscreen();
 
 			clock.tick(System.nanoTime());
 			long wait = clock.waitTime(System.nanoTime());

@@ -67,6 +67,8 @@ public final class HudSettings {
 	private boolean animated = true;
 	/** True for screen shake and slow motion (Team ECE - KAN-66). */
 	private boolean effects = true;
+	/** Window, large window or fullscreen (Team ECE - KAN-76). */
+	private DisplayMode display = DisplayMode.WINDOW;
 
 	/** Loads the saved options, or keeps the defaults. */
 	private HudSettings() {
@@ -140,6 +142,24 @@ public final class HudSettings {
 	}
 
 	/**
+	 * @return How the game window is shown (KAN-76).
+	 */
+	public DisplayMode getDisplay() {
+		return this.display;
+	}
+
+	/**
+	 * Changes how the game window is shown and saves it (KAN-76).
+	 *
+	 * @param mode
+	 *            New display mode.
+	 */
+	public void setDisplay(final DisplayMode mode) {
+		this.display = mode;
+		save();
+	}
+
+	/**
 	 * Moves the opacity one step and saves it.
 	 *
 	 * @param direction
@@ -201,6 +221,8 @@ public final class HudSettings {
 					.getProperty("animations", "true").trim());
 			this.effects = !"false".equalsIgnoreCase(properties
 					.getProperty("effects", "true").trim());
+			this.display = DisplayMode.fromName(
+					properties.getProperty("display"));
 		} catch (IOException | IllegalArgumentException e) {
 			this.logger.warning("Couldn't load HUD settings, using defaults.");
 		}
@@ -215,6 +237,7 @@ public final class HudSettings {
 			properties.setProperty("animations",
 					Boolean.toString(this.animated));
 			properties.setProperty("effects", Boolean.toString(this.effects));
+			properties.setProperty("display", this.display.name());
 			try (BufferedWriter writer = new BufferedWriter(
 					new OutputStreamWriter(new FileOutputStream(saveFile()),
 							Charset.forName("UTF-8")))) {
