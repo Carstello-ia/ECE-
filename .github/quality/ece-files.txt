@@ -31,3 +31,5 @@ src/engine/FrameClock.java
 src/engine/Collisions.java
 src/engine/ParticleField.java
 src/engine/StageClock.java
+src/engine/ViewScale.java
+src/engine/DisplayMode.java
