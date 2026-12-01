@@ -1,6 +1,7 @@
 src/engine/HudAnimator.java
 src/engine/CurrencyHud.java
 src/engine/ComboTracker.java
+src/engine/Credits.java
 src/engine/BestScoreTracker.java
 src/engine/ExtraLifeTracker.java
 src/engine/StageHud.java
@@ -17,6 +18,7 @@ src/engine/GameMode.java
 src/engine/SpaceOpera.java
 src/screen/ModeSelectScreen.java
 src/screen/MissionBriefingScreen.java
+src/screen/CreditsScreen.java
 src/engine/RunSummary.java
 src/engine/RunRecords.java
 src/engine/AttackPattern.java

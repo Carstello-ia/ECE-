@@ -28,6 +28,7 @@ public enum MenuItem {
 	HIGH_SCORES("High scores", 3, true),
 	/** Settings screen. */
 	SETTINGS("Settings", 4, true),
+	CREDITS("Credits", 9, true),
 	/** Closes the game. */
 	EXIT("Exit", 0, true);
 

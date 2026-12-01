@@ -11,6 +11,7 @@ import java.util.logging.Logger;
 import entity.Ship;
 import screen.AchievementsScreen;
 import screen.CashOutScreen;
+import screen.CreditsScreen;
 import screen.GameScreen;
 import screen.HighScoreScreen;
 import screen.MissionBriefingScreen;
@@ -280,6 +281,14 @@ public final class Core {
 						+ " ship select screen at " + FPS + " fps.");
 				returnCode = frame.setScreen(currentScreen);
 				LOGGER.info("Closing ship select screen.");
+				break;
+			case 9:
+				// Credits (Team ECE - KAN-78).
+				currentScreen = new CreditsScreen(width, height, FPS);
+				LOGGER.info("Starting " + WIDTH + "x" + HEIGHT
+						+ " credits screen at " + FPS + " fps.");
+				returnCode = frame.setScreen(currentScreen);
+				LOGGER.info("Closing credits screen.");
 				break;
 			default:
 				// No screen for this code yet - back to the menu instead of

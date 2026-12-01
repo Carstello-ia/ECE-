@@ -1617,9 +1617,9 @@ public final class DrawManager {
 	 * @return Baseline of the item's text.
 	 */
 	private int menuItemBaseline(final Screen screen, final int index) {
-		// One row higher than before so the 8 items (with "Modes") stay
-		// clear of the key hints (Team ECE - game modes).
-		return screen.getHeight() / 2 + menuItemSpacing() * (index + 1);
+		// Starts at mid-height so the 9 items (with "Modes" and "Credits")
+		// stay clear of the key hints (Team ECE - game modes, KAN-78).
+		return screen.getHeight() / 2 + menuItemSpacing() * index;
 	}
 
 	/**
@@ -2343,6 +2343,27 @@ public final class DrawManager {
 		backBufferGraphics.drawString(string, screen.getWidth() / 2
 				- backBufferGraphics.getFontMetrics(font).stringWidth(string)
 						/ 2, height);
+	}
+
+	/**
+	 * Draws one line of the credits: the title big, headings green, other
+	 * lines white (Team ECE - KAN-78).
+	 *
+	 * @param screen
+	 *            Screen to draw on.
+	 * @param line
+	 *            Line to draw.
+	 * @param baseline
+	 *            Height of the text baseline.
+	 */
+	public void drawCreditsLine(final Screen screen, final Credits.Line line,
+			final int baseline) {
+		backBufferGraphics.setColor(line.getKind() == Credits.Kind.LINE
+				? Color.WHITE : Color.GREEN);
+		if (line.getKind() == Credits.Kind.TITLE)
+			drawCenteredBigString(screen, line.getText(), baseline);
+		else
+			drawCenteredRegularString(screen, line.getText(), baseline);
 	}
 
 	/**
