@@ -59,6 +59,10 @@ public final class InputManager implements KeyListener, MouseMotionListener, Mou
 	 */
 	/** Last key pressed, or -1 (Team ECE - KAN-63). */
 	private volatile int lastPressed = -1;
+	/** F11 pressed and not handled yet (Team ECE - KAN-76). */
+	private volatile boolean fullscreenRequested;
+	/** Where the game picture is in the window, or null (KAN-76). */
+	private volatile ViewScale view;
 
 	public boolean isKeyDown(final int keyCode) {
 		return keys[keyCode];
@@ -75,6 +79,48 @@ public final class InputManager implements KeyListener, MouseMotionListener, Mou
 		if (key.getKeyCode() >= 0 && key.getKeyCode() < NUM_KEYS)
 			keys[key.getKeyCode()] = true;
 		this.lastPressed = key.getKeyCode();
+		if (key.getKeyCode() == KeyEvent.VK_F11)
+			this.fullscreenRequested = true;
+	}
+
+	/**
+	 * Returns whether F11 was pressed since the last call, and forgets it
+	 * (Team ECE - KAN-76).
+	 *
+	 * @return True when the player asked to switch fullscreen.
+	 */
+	public synchronized boolean takeFullscreenRequest() {
+		boolean requested = this.fullscreenRequested;
+		this.fullscreenRequested = false;
+		return requested;
+	}
+
+	/**
+	 * Sets where the game picture is, so mouse positions are converted to
+	 * game positions in a large window or in fullscreen (KAN-76).
+	 *
+	 * @param newView
+	 *            Current view, or null to keep window positions.
+	 */
+	public void setView(final ViewScale newView) {
+		this.view = newView;
+	}
+
+	/**
+	 * Stores the mouse position in game coordinates (KAN-76).
+	 *
+	 * @param e
+	 *            Mouse event.
+	 */
+	private void storeMouse(final MouseEvent e) {
+		ViewScale current = this.view;
+		if (current == null) {
+			mouseX = e.getX();
+			mouseY = e.getY();
+		} else {
+			mouseX = current.toLogicalX(e.getX());
+			mouseY = current.toLogicalY(e.getY());
+		}
 	}
 
 	/**
@@ -147,8 +193,7 @@ public final class InputManager implements KeyListener, MouseMotionListener, Mou
 	 */
 	@Override
 	public void mouseMoved(final MouseEvent e) {
-		mouseX = e.getX();
-		mouseY = e.getY();
+		storeMouse(e);
 		isMoved = true;
 
 	}
@@ -189,8 +234,7 @@ public final class InputManager implements KeyListener, MouseMotionListener, Mou
 	 */
 	@Override
 	public void mousePressed(final MouseEvent e) {
-		mouseX = e.getX();
-		mouseY = e.getY();
+		storeMouse(e);
 		isClick = true;
 		if (e.getButton() == MouseEvent.BUTTON1)
 			this.leftMousePressed = true;
@@ -203,8 +247,7 @@ public final class InputManager implements KeyListener, MouseMotionListener, Mou
 	@Override
 	public void mouseReleased(final MouseEvent e) {
 		isClick = false;
-		mouseX = e.getX();
-		mouseY = e.getY();
+		storeMouse(e);
 		if (e.getButton() == MouseEvent.BUTTON1)
 			this.leftMousePressed = false;
 	}

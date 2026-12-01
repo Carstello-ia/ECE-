@@ -2,6 +2,7 @@ package engine;
 
 import java.awt.AlphaComposite;
 import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import entity.EnemyShip;
 import java.awt.Color;
 import java.awt.Font;
@@ -322,8 +323,33 @@ public final class DrawManager {
 	 */
 	public void completeDrawing(final Screen screen) {
 		setWorldOffset(0, 0);
-		graphics.drawImage(backBuffer, frame.getInsets().left,
-				frame.getInsets().top, frame);
+		if (graphics == null)
+			return;
+		int left = frame.getInsets().left;
+		int top = frame.getInsets().top;
+		ViewScale view = frame.getView();
+		if (view == null || view.isIdentity()) {
+			graphics.drawImage(backBuffer, left, top, frame);
+			return;
+		}
+		// Large window or fullscreen: stretch the picture, sharp pixels,
+		// black bars around it (Team ECE - KAN-76).
+		Graphics2D g2d = (Graphics2D) graphics;
+		g2d.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
+				RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+		int x = left + view.getX();
+		int y = top + view.getY();
+		g2d.drawImage(backBuffer, x, y, view.getWidth(), view.getHeight(),
+				frame);
+		int areaWidth = frame.getContentPane().getWidth();
+		int areaHeight = frame.getContentPane().getHeight();
+		g2d.setColor(Color.BLACK);
+		g2d.fillRect(left, top, view.getX(), areaHeight);
+		g2d.fillRect(x + view.getWidth(), top,
+				areaWidth - view.getX() - view.getWidth(), areaHeight);
+		g2d.fillRect(left, top, areaWidth, view.getY());
+		g2d.fillRect(left, y + view.getHeight(), areaWidth,
+				areaHeight - view.getY() - view.getHeight());
 	}
 
 	/**

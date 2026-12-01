@@ -121,6 +121,9 @@ public final class Core {
 		DrawManager.getInstance().setFrame(frame);
 		int width = frame.getWidth();
 		int height = frame.getHeight();
+		// Saved window size or fullscreen (Team ECE - KAN-76).
+		if (HudSettings.getInstance().getDisplay() != DisplayMode.WINDOW)
+			frame.applyDisplay(HudSettings.getInstance().getDisplay());
 
 		gameSettings = new ArrayList<GameSettings>();
 		gameSettings.add(SETTINGS_LEVEL_1);
@@ -531,4 +534,26 @@ public final class Core {
     public static entity.Ship.ShipType getCurrentShipType() {
         return currentShipType;
     }
+
+	/**
+	 * Shows the game in the given display mode, when the game window
+	 * exists (Team ECE - KAN-76).
+	 *
+	 * @param mode
+	 *            Display mode to use.
+	 */
+	public static void applyDisplay(final DisplayMode mode) {
+		if (frame != null && frame.getDisplayMode() != mode)
+			frame.applyDisplay(mode);
+	}
+
+	/**
+	 * Switches between fullscreen and the window (F11), and saves the
+	 * choice (Team ECE - KAN-76).
+	 */
+	public static void toggleFullscreen() {
+		HudSettings settings = HudSettings.getInstance();
+		settings.setDisplay(settings.getDisplay().toggleFullscreen());
+		applyDisplay(settings.getDisplay());
+	}
 }
