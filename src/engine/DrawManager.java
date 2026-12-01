@@ -165,7 +165,19 @@ public final class DrawManager {
 		MidBoss1,
 		MidBoss2,
 		FinalBoss1,
-		FinalBoss2
+		FinalBoss2,
+		/** Space Opera Lancer, first frame (Team ECE - KAN-80). */
+		OperaLancer1,
+		/** Space Opera Lancer, second frame (KAN-80). */
+		OperaLancer2,
+		/** Space Opera Warden, first frame (KAN-80). */
+		OperaWarden1,
+		/** Space Opera Warden, second frame (KAN-80). */
+		OperaWarden2,
+		/** Space Opera Spire, first frame (KAN-80). */
+		OperaSpire1,
+		/** Space Opera Spire, second frame (KAN-80). */
+		OperaSpire2
 	};
 
 	/**
@@ -231,6 +243,14 @@ public final class DrawManager {
 			spriteMap.put(SpriteType.ShipSkinD1, new boolean[13][8]);
 			spriteMap.put(SpriteType.ShipSkinD2, new boolean[13][8]);
 			spriteMap.put(SpriteType.ShipSkinD3, new boolean[13][8]);
+
+			// Space Opera fleet (Team ECE - KAN-80)
+			spriteMap.put(SpriteType.OperaLancer1, new boolean[12][8]);
+			spriteMap.put(SpriteType.OperaLancer2, new boolean[12][8]);
+			spriteMap.put(SpriteType.OperaWarden1, new boolean[12][8]);
+			spriteMap.put(SpriteType.OperaWarden2, new boolean[12][8]);
+			spriteMap.put(SpriteType.OperaSpire1, new boolean[12][8]);
+			spriteMap.put(SpriteType.OperaSpire2, new boolean[12][8]);
 
 			fileManager.loadSprite(spriteMap);
 			logger.info("Finished loading the sprites.");
@@ -437,7 +457,13 @@ public final class DrawManager {
 			if (this.enemyLaserColor != null
 					&& entity instanceof entity.Bullet)
 				color = this.enemyLaserColor;
-			drawSprite(entity.getSpriteType(), positionX, positionY, color);
+			SpriteType sprite = entity.getSpriteType();
+			// Space Opera: the Dominion fleet and colours (KAN-80).
+			if (this.operaFleet) {
+				color = OperaFleet.recolor(sprite, color);
+				sprite = OperaFleet.themed(sprite);
+			}
+			drawSprite(sprite, positionX, positionY, color);
 		}
 
 		g2d.setComposite(previous); // back to what it was
@@ -2131,6 +2157,17 @@ public final class DrawManager {
 	}
 
 	/**
+	 * Draws invaders and bosses as the Dominion fleet, for Space Opera
+	 * (Team ECE - KAN-80).
+	 *
+	 * @param on
+	 *            True in Space Opera, false in the other modes.
+	 */
+	public void setOperaFleet(final boolean on) {
+		this.operaFleet = on;
+	}
+
+	/**
 	 * Colours both sides' shots, or null to keep the bullets' own colours
 	 * (Team ECE - KAN-55, Space Opera lasers).
 	 *
@@ -2395,8 +2432,13 @@ public final class DrawManager {
 	public void drawEntityShrunk(final Entity entity, final double scale) {
 		if (scale <= 0)
 			return;
-		boolean[][] image = spriteMap.get(entity.getSpriteType());
+		SpriteType sprite = entity.getSpriteType();
 		Color color = entity.getColor();
+		if (this.operaFleet) {
+			color = OperaFleet.recolor(sprite, color);
+			sprite = OperaFleet.themed(sprite);
+		}
+		boolean[][] image = spriteMap.get(sprite);
 		int alpha = (int) (255 * Math.min(1, scale));
 
 		double centerX = entity.getPositionX() + entity.getWidth() / 2.0;
@@ -2740,6 +2782,8 @@ public final class DrawManager {
 				spriteMap.get(shipSprite), color, centerX, top, 50);
 	}
 
+	/** Invaders drawn as the Dominion fleet (Team ECE - KAN-80). */
+	private boolean operaFleet;
 	/** Space Opera laser colours, null outside that mode (KAN-55). */
 	private Color playerLaserColor;
 	/** See {@link #playerLaserColor}. */
