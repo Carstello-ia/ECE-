@@ -352,6 +352,7 @@ public class GameScreen extends Screen {
 				opera ? engine.SpaceOpera.ENEMY_LASER : null);
 		drawManager.setBossName(opera ? engine.SpaceOpera.bossName(this.level)
 				: null);
+		drawManager.setOperaFleet(opera); // Team ECE - KAN-80
 		this.spaceStars = opera ? new Starfield(this.width, this.height) : null;
 
 		// Initialize the player in both boss and normal stages.
