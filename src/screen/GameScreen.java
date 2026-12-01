@@ -103,6 +103,10 @@ public class GameScreen extends Screen {
 	private static final int ACHIEVEMENT_POPUP_SLIDE_OUT = 350;
 	/** Height of the interface separation line. */
 	private static final int SEPARATION_LINE_HEIGHT = 40;
+	/** Distance from the bottom of the screen to the top of the bunkers (KAN-77). */
+	private static final int BUNKER_TOP_OFFSET = 90;
+	/** Number of bunkers on normal stages (KAN-77). */
+	private static final int BUNKER_COUNT = 4;
 	/** Lives at or below this value start the glitch. */
 	private static final int LOW_HEALTH_LIVES = 1;
 	/** Low-life effect duration (ms). */
@@ -163,6 +167,8 @@ public class GameScreen extends Screen {
 	private Queue<Achievement> achievementPopupQueue;
 	/** Time when the current achievement popup started. */
 	private long achievementPopupStartedAt;
+	/** Shields above the player, none on boss stages (Team ECE - KAN-77). */
+	private java.util.List<engine.Bunker> bunkers = new java.util.ArrayList<engine.Bunker>();
 	/** Set of all bullets fired by on screen ships. */
 	private Set<Bullet> bullets;
 	/** Set of coins currently dropped and falling on screen. */
@@ -398,6 +404,11 @@ public class GameScreen extends Screen {
 		this.prevLives = this.lives;
 		this.lowHealthActive = false;
 		this.bullets = new HashSet<Bullet>();
+		// Four shields above the player on normal stages (KAN-77).
+		this.bunkers = engine.StageHud.isBossLevel(this.level)
+				? new java.util.ArrayList<engine.Bunker>()
+				: engine.Bunker.row(this.width, this.height - BUNKER_TOP_OFFSET,
+						BUNKER_COUNT);
 		this.cometTrailOn = PurchaseManager.getInstance().isEffectOn("comet_trail"); // AUTHORED BY: VFX TEAM (Effection)
 		// A restart calls initialize() again: drop the old listeners first so
 		// they don't pile up on PLAYER_HIT (Team ECE - KAN-48).
@@ -633,6 +644,7 @@ public class GameScreen extends Screen {
 				this.meteors.trySpawn(this.enemyShipFormation, this.ship); // VFX meteor needs a normal formation.
 			}
 			updateDivers(); // Team ECE - KAN-67
+			eraseBunkersUnderEnemies(); // Team ECE - KAN-77
 			updateLowHealthEffect();
 			this.ship.setBlinking(this.lowHealthActive);
 		}
@@ -1107,6 +1119,9 @@ public class GameScreen extends Screen {
 			} else {
 				this.enemyShipFormation.draw();
 			}
+			// Bunkers (Team ECE - KAN-77).
+			for (engine.Bunker bunker : this.bunkers)
+				drawManager.drawBunker(bunker);
 			// Divers and fragments (Team ECE - KAN-67).
 			for (entity.DivingEnemy diver : this.divers)
 				drawManager.drawEntity(diver, diver.getPositionX(),
@@ -1417,11 +1432,52 @@ public class GameScreen extends Screen {
 	}
 
 	/**
+	 * Chips the first bunker in the bullet's way (Team ECE - KAN-77).
+	 *
+	 * @param bullet
+	 *            Bullet to test.
+	 * @return True when a bunker stopped the bullet.
+	 */
+	private boolean hitBunker(final Bullet bullet) {
+		for (engine.Bunker bunker : this.bunkers)
+			if (bunker.hit(bullet.getPositionX(), bullet.getPositionY(),
+					bullet.getWidth(), bullet.getHeight(),
+					bullet.getSpeed() < 0))
+				return true;
+		return false;
+	}
+
+	/**
+	 * Enemies and divers flying through a bunker erase it (Team ECE -
+	 * KAN-77).
+	 */
+	private void eraseBunkersUnderEnemies() {
+		if (this.bunkers.isEmpty())
+			return;
+		java.util.List<Entity> flying = new ArrayList<Entity>();
+		if (this.enemyShipFormation != null)
+			for (EnemyShip enemy : this.enemyShipFormation)
+				if (!enemy.isDestroyed())
+					flying.add(enemy);
+		for (entity.DivingEnemy diver : this.divers)
+			flying.add(diver);
+		for (Entity enemy : flying)
+			for (engine.Bunker bunker : this.bunkers)
+				bunker.erase(enemy.getPositionX(), enemy.getPositionY(),
+						enemy.getWidth(), enemy.getHeight());
+	}
+
+	/**
 	 * Manages collisions between bullets and ships.
 	 */
 	private void manageCollisions() {
 		Set<Bullet> recyclable = new HashSet<Bullet>();
 		for (Bullet bullet : this.bullets) {
+			// Bunkers stop bullets from both sides (Team ECE - KAN-77).
+			if (hitBunker(bullet)) {
+				recyclable.add(bullet);
+				continue;
+			}
 			if (bullet.getSpeed() > 0) {
 				if (engine.Collisions.overlap(bullet, this.ship) && !this.levelFinished) {
 					recyclable.add(bullet);
