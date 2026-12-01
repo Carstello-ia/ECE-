@@ -38,6 +38,8 @@ public final class DrawManager {
 
 	/** Singleton instance of the class. */
 	private static DrawManager instance;
+	/** Color of the bunkers (Team ECE - KAN-77). */
+	private static final Color BUNKER_COLOR = new Color(75, 227, 122);
 	/** Current frame. */
 	private static Frame frame;
 	/** FileManager instance. */
@@ -2713,6 +2715,23 @@ public final class DrawManager {
 				|| !fontSmall.getFamily().equals(fontRegular.getFamily()))
 			fontSmall = fontRegular.deriveFont(SMALL_FONT_SIZE);
 		return fontSmall;
+	}
+
+	/**
+	 * Draws the standing cells of a bunker (Team ECE - KAN-77).
+	 *
+	 * @param bunker
+	 *            Bunker to draw.
+	 */
+	public void drawBunker(final Bunker bunker) {
+		backBufferGraphics.setColor(BUNKER_COLOR);
+		for (int row = 0; row < Bunker.ROWS; row++)
+			for (int col = 0; col < Bunker.COLUMNS; col++)
+				if (bunker.isStanding(row, col))
+					backBufferGraphics.fillRect(
+							bunker.getX() + col * Bunker.CELL,
+							bunker.getY() + row * Bunker.CELL,
+							Bunker.CELL, Bunker.CELL);
 	}
 
 	/**
