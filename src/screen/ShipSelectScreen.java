@@ -790,6 +790,11 @@ public class ShipSelectScreen extends Screen {
 					: choiceName(this.row) + " is equipped";
 			color = browsedEffect() == null && this.row == Row.EFFECT
 					? Color.GRAY : Color.GREEN;
+		} else if (this.row == Row.SHAPE && browsedShape() != null
+				&& browsedShape().isModeReward()) {
+			// Earned by playing a mode, not bought (Team ECE - KAN-81).
+			status = "Locked - " + browsedShape().getGoal().describe();
+			color = LOCKED;
 		} else {
 			ShopItem entry = shopEntry(this.row);
 			if (entry != null && !ShopCatalog.isOnSale(entry,
