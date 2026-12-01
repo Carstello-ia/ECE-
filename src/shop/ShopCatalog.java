@@ -79,7 +79,8 @@ public final class ShopCatalog {
 		// --- Ship look prices {coins, diamonds}: plain shapes 40/20, the
 		// more elaborate hollow and heavy ones 50/25. ---
 		for (ShapeSkin shape : ShapeSkin.values())
-			SHAPE_PRICES.put(shape, DEFAULT_SHAPE_PRICE);
+			if (!shape.isModeReward())
+				SHAPE_PRICES.put(shape, DEFAULT_SHAPE_PRICE);
 		SHAPE_PRICES.put(ShapeSkin.FAST_ATTACK_STEALTH, new int[] { 50, 25 });
 		SHAPE_PRICES.put(ShapeSkin.FAST_MOVE_STEALTH, new int[] { 50, 25 });
 		SHAPE_PRICES.put(ShapeSkin.TWO_WAY_HOLLOW, new int[] { 50, 25 });
@@ -103,8 +104,10 @@ public final class ShopCatalog {
 				items.add(skin(skin));
 
 		// Ship looks (A1): the 12 shapes, grouped by ship, coins or diamonds.
+		// Looks earned in a mode are not sold (Team ECE - KAN-81).
 		for (ShapeSkin shape : ShapeSkin.values())
-			items.add(shape(shape));
+			if (!shape.isModeReward())
+				items.add(shape(shape));
 
 		// Upgrades (Item team): either currency. Item System rule: equipped
 		// items have no levels, so each one is bought once and only one is
