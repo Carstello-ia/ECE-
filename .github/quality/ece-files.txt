@@ -1,6 +1,8 @@
 src/engine/HudAnimator.java
 src/engine/CurrencyHud.java
 src/engine/ComboTracker.java
+src/engine/ModeGoal.java
+src/engine/ModeProgress.java
 src/engine/OperaFleet.java
 src/engine/Credits.java
 src/engine/BestScoreTracker.java

@@ -177,7 +177,31 @@ public final class DrawManager {
 		/** Space Opera Spire, first frame (KAN-80). */
 		OperaSpire1,
 		/** Space Opera Spire, second frame (KAN-80). */
-		OperaSpire2
+		OperaSpire2,
+		/** Laser Base, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipClassic1,
+		/** Twin Turret, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipClassic2,
+		/** Arcade Ace, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipClassic3,
+		/** Interceptor, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipOpera1,
+		/** Strike Wing, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipOpera2,
+		/** Vanguard, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipOpera3,
+		/** Bulwark, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipSurvival1,
+		/** Scrapper, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipSurvival2,
+		/** Last Stand, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipSurvival3,
+		/** Daybreak, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipDaily1,
+		/** Comet, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipDaily2,
+		/** Zenith, ship look earned in a mode (Team ECE - KAN-81). */
+		ShipDaily3
 	};
 
 	/**
@@ -251,6 +275,20 @@ public final class DrawManager {
 			spriteMap.put(SpriteType.OperaWarden2, new boolean[12][8]);
 			spriteMap.put(SpriteType.OperaSpire1, new boolean[12][8]);
 			spriteMap.put(SpriteType.OperaSpire2, new boolean[12][8]);
+
+			// Ship looks earned in each mode (Team ECE - KAN-81)
+			spriteMap.put(SpriteType.ShipClassic1, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipClassic2, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipClassic3, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipOpera1, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipOpera2, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipOpera3, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipSurvival1, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipSurvival2, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipSurvival3, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipDaily1, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipDaily2, new boolean[13][8]);
+			spriteMap.put(SpriteType.ShipDaily3, new boolean[13][8]);
 
 			fileManager.loadSprite(spriteMap);
 			logger.info("Finished loading the sprites.");
