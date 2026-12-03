@@ -6,16 +6,16 @@ Team ECE is responsible for building the Gameplay HUD for the Invaders-SDP-23621
 
 ## Members
 
-| Name | Role | GitHub | Phase 2 tickets |
-|------|------|--------|-----------------|
-| Robin Sénéchal | Team Leader | [Robinsene](https://github.com/Robinsene) | KAN-21, KAN-41, KAN-43, KAN-44 |
-| Maxence Morcillo | Documentation and Communication | [maxinator196](https://github.com/maxinator196) | KAN-10 (balances), KAN-42, KAN-45, KAN-46 |
-| Thomas Duval | UI/Overlay | [TraderX-2](https://github.com/TraderX-2) | KAN-26, KAN-27, KAN-28 |
-| Thomas Favre | QA/Testeur | [fvpok](https://github.com/fvpok) | KAN-22, KAN-35, KAN-36, KAN-48 |
-| Hugo Fedoroff | HUD Developer (Score and Lives) | [Hugofedoroff](https://github.com/Hugofedoroff) | KAN-23, KAN-24, KAN-25 |
-| Roch Le Pere De Graveron | Dependency Integration | [Rochdgrvrn](https://github.com/Rochdgrvrn) | KAN-32, KAN-33, KAN-34, KAN-40 |
-| Eliott Siquier | HUD Developer (Level and Weapon/Power-up) | [eliottlemaxibg](https://github.com/eliottlemaxibg) | KAN-29, KAN-30, KAN-31 |
-| Ghali Benharbit | Gameplay integration | [GhaliBenh](https://github.com/GhaliBenh) | KAN-20, KAN-37, KAN-38, KAN-39 |
+| Name | Role | GitHub | Phase 2 tickets | Phase 3 tickets |
+|------|------|--------|-----------------|-----------------|
+| Robin Sénéchal | Team Leader | [Robinsene](https://github.com/Robinsene) | KAN-21, KAN-41, KAN-43, KAN-44 | KAN-47, KAN-49, KAN-50, KAN-51, KAN-52, KAN-55, KAN-57, KAN-65, KAN-75 |
+| Maxence Morcillo | Documentation and Communication | [maxinator196](https://github.com/maxinator196) | KAN-10 (balances), KAN-42, KAN-45, KAN-46 | KAN-64, KAN-78 |
+| Thomas Duval | UI/Overlay | [TraderX-2](https://github.com/TraderX-2) | KAN-26, KAN-27, KAN-28 | KAN-53, KAN-54, KAN-56, KAN-63, KAN-69, KAN-76 |
+| Thomas Favre | QA/Testeur | [fvpok](https://github.com/fvpok) | KAN-22, KAN-35, KAN-36, KAN-48 | KAN-62, KAN-71, KAN-81 |
+| Hugo Fedoroff | HUD Developer (Score and Lives) | [Hugofedoroff](https://github.com/Hugofedoroff) | KAN-23, KAN-24, KAN-25 | KAN-58, KAN-66, KAN-80 |
+| Roch Le Pere De Graveron | Dependency Integration | [Rochdgrvrn](https://github.com/Rochdgrvrn) | KAN-32, KAN-33, KAN-34, KAN-40 | KAN-61, KAN-74 |
+| Eliott Siquier | HUD Developer (Level and Weapon/Power-up) | [eliottlemaxibg](https://github.com/eliottlemaxibg) | KAN-29, KAN-30, KAN-31 | KAN-59, KAN-68, KAN-79 |
+| Ghali Benharbit | Gameplay integration | [GhaliBenh](https://github.com/GhaliBenh) | KAN-20, KAN-37, KAN-38, KAN-39 | KAN-60, KAN-67, KAN-77 |
 
 ## Team Requirements
 
@@ -105,7 +105,7 @@ The mode menu (Modes on the title screen) offers five ways to play. Each mode is
 | Mode | Rules | Built in |
 |------|-------|----------|
 | Classic | The original 10 stages, mid-boss on stage 5 and final boss on stage 10, with the tutorial before stage 1. | [#17](https://github.com/Carstello-ia/ECE-/pull/17) |
-| Space Opera | Same 10 stages with a space battle theme: mission briefing with its own music, hyperspace jumps between sectors, laser bolts, planets and nebulae. | [#18](https://github.com/Carstello-ia/ECE-/pull/18), [#19](https://github.com/Carstello-ia/ECE-/pull/19), [#20](https://github.com/Carstello-ia/ECE-/pull/20) |
+| Space Opera | Same 10 stages with a space battle theme: mission briefing with its own music, hyperspace jumps between sectors, laser bolts, planets and nebulae, and its own enemy fleet (the Obsidian Dominion). | [#18](https://github.com/Carstello-ia/ECE-/pull/18), [#19](https://github.com/Carstello-ia/ECE-/pull/19), [#20](https://github.com/Carstello-ia/ECE-/pull/20), [#39](https://github.com/Carstello-ia/ECE-/pull/39) |
 | Survival | Endless stages. Every 10 stages the loop starts again with wider, faster formations that shoot more often. | [#17](https://github.com/Carstello-ia/ECE-/pull/17) |
 | Boss Rush | Only the two bosses, back to back. | [#17](https://github.com/Carstello-ia/ECE-/pull/17) |
 | Daily Challenge | Five stages ending on the mid-boss, the same for every player on a given day. The date picks two twists and seeds the divers and splitters. Only the first run of the day goes on that day's leaderboard. | [#31](https://github.com/Carstello-ia/ECE-/pull/31) |
@@ -132,7 +132,27 @@ After the HUD, the team worked on the game as a whole. Each ticket was reviewed 
 | KAN-71 | Daily challenge | [#31](https://github.com/Carstello-ia/ECE-/pull/31) |
 | KAN-74 | Steady game speed on every PC | [#32](https://github.com/Carstello-ia/ECE-/pull/32) |
 | KAN-75 | First split of GameScreen | [#33](https://github.com/Carstello-ia/ECE-/pull/33) |
+| KAN-76 | Fullscreen and large window (F11 or Settings, Display) | [#35](https://github.com/Carstello-ia/ECE-/pull/35) |
+| KAN-77, KAN-79 | Destructible bunkers, tried then removed after playtesting | [#36](https://github.com/Carstello-ia/ECE-/pull/36), [#38](https://github.com/Carstello-ia/ECE-/pull/38) |
+| KAN-78 | Credits screen for every course team | [#37](https://github.com/Carstello-ia/ECE-/pull/37) |
+| KAN-80 | Space Opera enemy fleet and boss colours | [#39](https://github.com/Carstello-ia/ECE-/pull/39) |
+| KAN-81 | Ship looks earned in each mode (3 per mode) | [#40](https://github.com/Carstello-ia/ECE-/pull/40) |
 
 ![New enemies](../docs/screenshots/new-enemies.png)
 ![Difficulty](../docs/screenshots/difficulty.png)
 ![Pause menu](../docs/screenshots/pause-menu.png)
+![Space Opera fleet](../docs/screenshots/opera-fleet.png)
+![Ship look earned in Space Opera](../docs/screenshots/mode-looks.png)
+![Fullscreen](../docs/screenshots/fullscreen.png)
+![Credits](../docs/screenshots/credits.png)
+
+### Ship looks earned in each mode (KAN-81)
+
+| Mode | Looks | Goal |
+|------|-------|------|
+| Classic | Laser Base, Twin Turret, Arcade Ace | reach stage 4, 7, 10 |
+| Space Opera | Interceptor, Strike Wing, Vanguard | clear sector 3, 6, 10 |
+| Survival | Bulwark, Scrapper, Last Stand | survive 1, 2, 3 loops |
+| Daily Challenge | Daybreak, Comet, Zenith | complete 1, 3, 7 daily challenges |
+
+The looks are for the Standard ship and are not sold in the shop. A locked look says in Customize what to do to earn it.
